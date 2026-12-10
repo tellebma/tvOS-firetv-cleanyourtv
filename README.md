@@ -75,4 +75,4 @@ Le format d’heure de Fire OS est indépendant de l’accueil personnalisé. S�
 
 ## Licence
 
-Le code reprend FireFrame sous licence MIT. Les notices et crédits amont restent applicables, y compris les [ressources tierces](https://github.com/dyascj/FireFrame/blob/9d73ed5197adede16b6c3bd8895c9f3af63ea9e5/THIRD_PARTY_NOTICES.md). Les tuiles utilisent les bannières des applications installées et le pictogramme YouTube de Simple Icons pour identifier le service ouvert par SmartTube.
+Le code reprend FireFrame sous licence MIT. Les notices et crédits amont restent applicables, y compris les [ressources tierces](https://github.com/dyascj/FireFrame/blob/9d73ed5197adede16b6c3bd8895c9f3af63ea9e5/THIRD_PARTY_NOTICES.md). Les tuiles utilisent les bannières des applications installées et le pictogramme YouTube de Simple Icons pour identifier le service ouvert par SmartTube. Une image locale facultative `app/assets/ui/youtube-wordmark.jpg` dans les sources FireFrame permet d’afficher le pictogramme et le nom ensemble dans la tuile. FireFrame cadre cette image en 16:9 à l’affichage.
