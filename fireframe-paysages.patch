@@ -1,12 +1,12 @@
 diff --git a/app/AndroidManifest.xml b/app/AndroidManifest.xml
-index c6d168c..e7425b7 100644
+index c6d168c..8c9acb5 100644
 --- a/app/AndroidManifest.xml
 +++ b/app/AndroidManifest.xml
 @@ -1,6 +1,6 @@
  <?xml version="1.0" encoding="utf-8"?>
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="com.fireframe.home" android:versionCode="9" android:versionName="1.3.0">
-+    package="com.fireframe.paysages" android:versionCode="23" android:versionName="1.3.0-paysages.14">
++    package="com.fireframe.paysages" android:versionCode="24" android:versionName="1.3.0-paysages.15">
      <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34" />
      <!-- Android 11+ only shows a launcher the apps it asks for. -->
      <queries>
@@ -1239,43 +1239,17 @@ index 53448f3..396ee0c 100644
              String de = DE.get(en);
              if (de != null) return de;
 diff --git a/app/src/com/fireframe/home/Look.java b/app/src/com/fireframe/home/Look.java
-index 3fd1baf..5e9c5a7 100644
+index 3fd1baf..de97e72 100644
 --- a/app/src/com/fireframe/home/Look.java
 +++ b/app/src/com/fireframe/home/Look.java
-@@ -14,6 +14,7 @@ final class Look {
-     Look(HomeScreen s) { this.s = s; }
- 
-     int clockSize;
-+    boolean clockAtRight;
-     float nightShown = -1;
- 
-     // ---- Night mode ----
-@@ -24,10 +25,23 @@ final class Look {
+@@ -24,6 +24,7 @@ final class Look {
      // The clock's size, and the date and weather line under it, which moves with it.
      void applyClockSize() {
          int size = "small".equals(s.prefs.getString("clock_size", "normal")) ? 54 : "large".equals(s.prefs.getString("clock_size", "normal")) ? 84 : 66;
--        if (clockSize == size) return;
-+        boolean atRight = s.shelfEnabled();
-+        if (atRight) size = Math.round(size * .66f);
-+        if (clockSize == size && clockAtRight == atRight) return;
++        if (s.shelfEnabled()) size = Math.round(size * .66f);
+         if (clockSize == size) return;
          clockSize = size;
-+        clockAtRight = atRight;
          s.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.px(size));
--        s.dateLine.setLayoutParams(s.at(142, 74 + size, -2, -2));
-+        if (atRight) {
-+            s.clock.setGravity(android.view.Gravity.RIGHT);
-+            s.dateLine.setGravity(android.view.Gravity.RIGHT);
-+            s.clock.setLayoutParams(s.at(984, 57, 375, -2));
-+            s.dateLine.setLayoutParams(s.at(897, 63 + size, 462, -2));
-+        } else {
-+            s.clock.setGravity(android.view.Gravity.LEFT);
-+            s.dateLine.setGravity(android.view.Gravity.LEFT);
-+            s.clock.setLayoutParams(s.at(140, 60, -2, -2));
-+            s.dateLine.setLayoutParams(s.at(142, 74 + size, -2, -2));
-+        }
-     }
- 
-     boolean inNightWindow() {
 diff --git a/app/src/com/fireframe/home/SettingsPages.java b/app/src/com/fireframe/home/SettingsPages.java
 index 0a7894d..df0d2ed 100644
 --- a/app/src/com/fireframe/home/SettingsPages.java
