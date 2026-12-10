@@ -1,6 +1,6 @@
 # FireFrame Paysages
 
-Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. Sur l’accueil, Plex, SmartTube (YouTube), Twitch et Radon Tunes (Apple Music) occupent un dock dépoli d’une seule rangée sur un paysage. Depuis le dock, la flèche **Bas** ouvre la grille complète, avec CANAL+, Apple TV, Netflix et Prime Video en premier quand ces applications sont installées. Le bouton grille en haut ouvre aussi toutes les applications. Pour réafficher une deuxième rangée sur l’accueil, choisir **Deuxième rangée sur l’accueil** dans **Raccourcis de streaming**. Le réglage **Style du dock** permet de choisir **Tuiles séparées** pour retirer le bandeau dépoli. [Référence visuelle du dock](https://github.com/NikhilSiddhu/firetv-tvos/blob/de7c3f8/shots/60_HOME_SHIPPED.png)
+Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. Sur l’accueil, Plex, SmartTube (YouTube), Twitch et Radon Tunes (Apple Music) occupent un dock dépoli d’une seule rangée sur un paysage. Avec la flèche **Bas**, le dock remonte sur le même paysage et révèle les autres applications. CANAL+, Apple TV, Netflix et Prime Video viennent en premier quand elles sont installées. **Haut** depuis la première rangée, **Retour** ou **Accueil** ramènent au dock. Le bouton grille en haut ouvre le catalogue complet. Le réglage **Raccourcis de streaming** donne accès aux trois présentations, dont **Défilement sur l’accueil**. [Référence visuelle du dock](https://github.com/NikhilSiddhu/firetv-tvos/blob/de7c3f8/shots/60_HOME_SHIPPED.png)
 
 La personnalisation utilise les photos [Nature Calm de CleanYourTV](https://github.com/Gathin23/cleanyourtv/tree/e63c720/themes/nature-calm). Les photos restent soumises à leurs licences Creative Commons. Les crédits et les originaux sont référencés dans le [fichier du thème](https://github.com/Gathin23/cleanyourtv/blob/e63c720/themes/nature-calm/CREDITS.md). Les fichiers utilisés sont `001`, `002`, `004`, `005`, `006`, `010` et `012`. Le diaporama avance toutes les cinq minutes et le bouton photo permet d’avancer manuellement.
 
@@ -29,7 +29,7 @@ Utiliser [la connexion ADB autorisée par la Fire TV](https://developer.amazon.c
 adb connect $Serial
 adb -s $Serial install -r $Apk
 adb -s $Serial shell am start -n com.fireframe.paysages/com.fireframe.home.MainActivity `
-  --es set 'bg_source=photos,dock_style=band,home_shortcuts=drawer,dock_size=normal,dock_fit=off,icons=color,labels=focus,down_apps=on,hud=on,recent=off,clock=24' --es slide 5
+  --es set 'bg_source=photos,dock_style=band,home_shortcuts=scroll,dock_size=normal,dock_fit=off,icons=color,labels=focus,down_apps=on,hud=on,recent=off,clock=24' --es slide 5
 ```
 
 Pour importer des paysages, copier les JPEG dans un dossier de transfert propre sous `/data/local/tmp`, lisible par l’application, puis ouvrir le launcher avec `--es fromdir <dossier> --es slide 5`. FireFrame copie les images dans son espace et peut gérer le diaporama hors ligne. Supprimer le dossier temporaire après contrôle visuel. Le tutoriel de premier lancement peut être passé avec **Skip**.
