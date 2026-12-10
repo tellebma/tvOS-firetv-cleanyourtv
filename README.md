@@ -2,6 +2,8 @@
 
 Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. Sur l’accueil, Plex, SmartTube (YouTube), Twitch, Radon Tunes (Apple Music) et Apple TV occupent un dock dépoli d’une seule rangée. Avec la flèche **Bas**, le dock remonte sur le même paysage et révèle cinq applications par rangée, avec CANAL+, Netflix et Prime Video en tête quand elles sont installées. La tuile sélectionnée rétrécit légèrement pour afficher son nom. **Haut** depuis la première rangée, **Retour** ou **Accueil** ramènent au dock. Le bouton grille en haut ouvre le catalogue complet. Le réglage **Raccourcis de streaming** donne accès aux trois présentations, dont **Défilement sur l’accueil**. [Référence visuelle du dock](https://github.com/NikhilSiddhu/firetv-tvos/blob/de7c3f8/shots/60_HOME_SHIPPED.png)
 
+Le titre du favori sélectionné et les indicateurs du dock s’affichent au-dessus du paysage. L’horloge est placée à côté des commandes de l’accueil. **Titre de l’app sur l’accueil**, dans les réglages du dock, permet de revenir à la présentation précédente. La comparaison avec le projet de référence est consignée dans [la revue des fonctionnalités](REFERENCE.md).
+
 La personnalisation utilise les photos [Nature Calm de CleanYourTV](https://github.com/Gathin23/cleanyourtv/tree/e63c720/themes/nature-calm). Les photos restent soumises à leurs licences Creative Commons. Les crédits et les originaux sont référencés dans le [fichier du thème](https://github.com/Gathin23/cleanyourtv/blob/e63c720/themes/nature-calm/CREDITS.md). Les fichiers utilisés sont `001`, `002`, `004`, `005`, `006`, `010` et `012`. Le diaporama avance toutes les cinq minutes et le bouton photo permet d’avancer manuellement.
 
 ## Construire sous Windows
@@ -38,7 +40,9 @@ Pour intégrer la touche Accueil, utiliser le service d’accessibilité **FireF
 
 ## Centre de contrôle
 
-Sur l’accueil, sélectionner l’icône des **curseurs**, juste à gauche de la roue dentée. Le panneau affiche la date et l’heure et donne accès aux applications, au paysage suivant, au réseau, à la veille et aux réglages Fire TV. La tuile **Économiseur** lance l’aperçu si Aerial Views est installé. **Retour** ferme le panneau et rend la sélection à son bouton. La veille utilise le service d’accessibilité déjà installé. Sur le Stick testé sous Fire OS 8.1.6.0, l’appui long sur **Accueil** ouvre le panneau système Amazon, où figurent notamment **Affichage**, **Audio** et **Partage d’écran**. [Référence visuelle du panneau](https://github.com/getisolated/canvasOS/blob/cdb30be/docs/screenshots/centre-de-controle.png)
+Sur l’accueil, sélectionner l’icône des **curseurs**, juste à gauche de la roue dentée, ou appuyer sur **Retour** quand le titre de l’app est activé. Le panneau donne accès au réseau, à **Image et son**, aux réglages natifs, au paysage suivant, à la réorganisation et aux raccourcis web. La tuile **Économiseur** lance l’aperçu si Aerial Views est installé. Le minuteur de veille propose 15, 30, 60 ou 90 minutes et utilise le service d’accessibilité déjà installé. Le réglage du minuteur est effacé au redémarrage du service. Les prévisions sur cinq jours apparaissent après configuration d’une ville dans FireFrame. En présence d’un flux audio, le panneau propose les commandes de transport que l’application média reçoit via Android. **Retour** ferme le panneau. Sur le Stick testé sous Fire OS 8.1.6.0, l’appui long sur **Accueil** ouvre le panneau système Amazon. [Référence visuelle du panneau](https://github.com/getisolated/canvasOS/blob/cdb30be/docs/screenshots/centre-de-controle.png)
+
+**Raccourcis web** permet d’ajouter, de modifier ou de retirer des liens HTTPS. FireFrame enregistre les raccourcis localement et les ouvre dans le navigateur Fire TV. Le menu est également accessible depuis la roue dentée.
 
 ## Économiseur de paysages
 
