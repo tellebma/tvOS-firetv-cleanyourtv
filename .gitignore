@@ -1,0 +1,5 @@
+/.local/
+*.apk
+*.jks
+*.keystore
+*.pass
