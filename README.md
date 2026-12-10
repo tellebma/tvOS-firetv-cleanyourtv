@@ -29,7 +29,7 @@ Utiliser [la connexion ADB autorisée par la Fire TV](https://developer.amazon.c
 adb connect $Serial
 adb -s $Serial install -r $Apk
 adb -s $Serial shell am start -n com.fireframe.paysages/com.fireframe.home.MainActivity `
-  --es set 'bg_source=photos,dock_style=tiles,dock_size=normal,dock_fit=off,icons=color,labels=focus,down_apps=on,hud=on,recent=off' --es slide 5
+  --es set 'bg_source=photos,dock_style=tiles,dock_size=normal,dock_fit=off,icons=color,labels=focus,down_apps=on,hud=on,recent=off,clock=24' --es slide 5
 ```
 
 Pour importer des paysages, copier les JPEG dans un dossier de transfert propre sous `/data/local/tmp`, lisible par l’application, puis ouvrir le launcher avec `--es fromdir <dossier> --es slide 5`. FireFrame copie les images dans son espace et peut gérer le diaporama hors ligne. Supprimer le dossier temporaire après contrôle visuel. Le tutoriel de premier lancement peut être passé avec **Skip**.
@@ -41,6 +41,8 @@ Pour intégrer la touche Accueil, utiliser le service d’accessibilité **FireF
 Pour revenir ponctuellement, ouvrir la roue dentée de FireFrame puis **Amazon home screen**. Pour désactiver la redirection, ouvrir **FireFrame settings** et basculer **Block Amazon home screen** sur **Off**. Pour désinstaller l’adaptation, ouvrir les réglages natifs puis **Applications → Gérer les applications installées → FireFrame Paysages → Désinstaller**. Cette désinstallation efface ses favoris, réglages et copies de fonds.
 
 Avec ADB, la désinstallation ciblée est `adb -s $Serial uninstall com.fireframe.paysages`. Vérifier ensuite que la liste de services d’accessibilité n’inclut plus sa composante, que les autres services restent présents et qu’Accueil ouvre Amazon. Si l’état initial était `enabled_accessibility_services=null` et `accessibility_enabled=0`, sans service ajouté depuis, restaurer avec `settings delete secure enabled_accessibility_services` et `settings put secure accessibility_enabled 0` sur le Stick. Les applications de streaming s’administrent individuellement depuis Fire OS.
+
+Le format d’heure de Fire OS est indépendant de l’accueil personnalisé. S’il a été modifié, rétablir sa valeur initiale avec `settings put system time_12_24 <valeur>` ou `settings delete system time_12_24` si la valeur était `null`.
 
 ## Licence
 
