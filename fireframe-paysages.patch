@@ -1,12 +1,12 @@
 diff --git a/app/AndroidManifest.xml b/app/AndroidManifest.xml
-index c6d168c..98e99ee 100644
+index c6d168c..e7425b7 100644
 --- a/app/AndroidManifest.xml
 +++ b/app/AndroidManifest.xml
 @@ -1,6 +1,6 @@
  <?xml version="1.0" encoding="utf-8"?>
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="com.fireframe.home" android:versionCode="9" android:versionName="1.3.0">
-+    package="com.fireframe.paysages" android:versionCode="22" android:versionName="1.3.0-paysages.13">
++    package="com.fireframe.paysages" android:versionCode="23" android:versionName="1.3.0-paysages.14">
      <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34" />
      <!-- Android 11+ only shows a launcher the apps it asks for. -->
      <queries>
@@ -284,7 +284,7 @@ index 6a84899..876ada2 100644
      }
  
 diff --git a/app/src/com/fireframe/home/HomeScreen.java b/app/src/com/fireframe/home/HomeScreen.java
-index 8658b90..f47508b 100644
+index 8658b90..56900da 100644
 --- a/app/src/com/fireframe/home/HomeScreen.java
 +++ b/app/src/com/fireframe/home/HomeScreen.java
 @@ -20,6 +20,7 @@ import android.graphics.Outline;
@@ -413,7 +413,7 @@ index 8658b90..f47508b 100644
  
 -        // The dock: a frosted glass bar, its apps scrolling sideways inside it.
 +        // Draw the band behind the scroll view so focused cards can grow over it.
-+        dockBand = new GlassView(this, 54, 0x50101A2B, 0x70FFFFFF, 178);
++        dockBand = new GlassView(this, 44, 0x28151B25, 0x55FFFFFF, 140);
 +        dockBand.setVisibility(View.GONE);
 +        base.addView(dockBand, at(0, 0, 0, 0));
 +
@@ -618,7 +618,7 @@ index 8658b90..f47508b 100644
              dockScroller.setClipToPadding(true);
              dockRow.setPadding(0, px(15), 0, px(15)); // room for a focused tile to grow, inside the clip
 +            int bandWidth = visible * (tileW() + 16) + 32;
-+            dockBand.setLayoutParams(at((1920 - bandWidth) / 2, box[1] - 16, bandWidth, box[3] + 8));
++            dockBand.setLayoutParams(at((1920 - bandWidth) / 2, box[1] + 17, bandWidth, tileH() - 4));
          } else {
              dockScroller.setPadding(px(15), px(15), px(15), px(15));
              dockScroller.setClipToPadding(false);
@@ -645,7 +645,7 @@ index 8658b90..f47508b 100644
              if (v.getId() == View.NO_ID) v.setId(View.generateViewId());
              v.setNextFocusLeftId(i == 0 ? v.getId() : View.NO_ID);
              v.setNextFocusRightId(i == n - 1 ? v.getId() : View.NO_ID);
-@@ -671,7 +766,6 @@ public class HomeScreen extends FrameLayout {
+@@ -671,47 +766,67 @@ public class HomeScreen extends FrameLayout {
      // ---- Tiles ----
  
      View tile(final String p, String label, int w, int h, final int where, final String folder) {
@@ -653,36 +653,43 @@ index 8658b90..f47508b 100644
          LinearLayout col = new LinearLayout(ctx);
          col.setOrientation(LinearLayout.VERTICAL);
          col.setGravity(Gravity.CENTER);
-@@ -681,10 +775,10 @@ public class HomeScreen extends FrameLayout {
+         ImageView icon = new ImageView(ctx);
++        LinearLayout.LayoutParams artSize;
+         String logo = colorIcons() ? null : LOGOS.get(p);
+         if (logo != null) {
              icon.setImageBitmap(logo(logo));
              icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
+-            col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
 -        } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
 -            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
 -            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
 -            col.addView(icon, new LinearLayout.LayoutParams(px(w - 48), px(h - 84)));
++            artSize = new LinearLayout.LayoutParams(px(150), px(78));
 +        } else if (colorIcons()) {
 +            configureCard(icon, p);
 +            int cardWidth = w < 260 ? 200 : 232;
-+            col.addView(icon, new LinearLayout.LayoutParams(px(cardWidth), px(cardWidth * 9 / 16)));
++            artSize = new LinearLayout.LayoutParams(px(cardWidth), px(cardWidth * 9 / 16));
          } else {
              try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
              icon.setColorFilter(grey());
-@@ -692,26 +786,37 @@ public class HomeScreen extends FrameLayout {
+             icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
              rounded(icon, 20);
-             col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
+-            col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
++            artSize = new LinearLayout.LayoutParams(px(82), px(82));
          }
 +        boolean homeTile = where == DOCK || where == SHORTCUT_ROW || where == HOME_APPS;
 +        boolean drawerLabels = "on".equals(prefs.getString("drawer_labels", "on"));
 +        boolean focusLabels = homeTile ? look.labelsOnFocus() : where == DRAWER && drawerLabels;
 +        boolean shrinkForName = focusLabels && colorIcons();
++        boolean centeredArt = where == DOCK && dockBandEnabled() && colorIcons() && (focusLabels || look.labelsNever());
 +        boolean outlinedCard = colorIcons() && ((where == DOCK && dockBandEnabled()) || where == HOME_APPS || where == DRAWER);
 +        float lift = 1.04f;
 +        if (shrinkForName) lift = 1f;
 +        else if (outlinedCard) lift = 1.07f;
 +        FrameLayout t = outlinedCard ? focusTile(18, lift, icon) : focusTile(32, lift);
          TextView name = new TextView(ctx);
-         style(name, 32, medium);
+-        style(name, 32, medium);
++        style(name, centeredArt ? 27 : 32, medium);
          name.setSingleLine();
          name.setEllipsize(TextUtils.TruncateAt.END);
 -        name.setText(label);
@@ -691,18 +698,29 @@ index 8658b90..f47508b 100644
          name.setGravity(Gravity.CENTER);
 +        if (outlinedCard) name.setShadowLayer(px(5), 0, px(1), 0xC0000000);
          name.setMaxWidth(px(w - 36));
-         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
+-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
 -        nlp.topMargin = px(22);
-+        nlp.topMargin = px(colorIcons() ? 12 : 22);
-         col.addView(name, nlp);
-         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
+-        col.addView(name, nlp);
+-        t.addView(col, new FrameLayout.LayoutParams(-1, -1));
 -        if (where == DOCK) {
 -            if (look.labelsOnFocus()) { // the name shows only while the tile is selected, and the icon fills the room
 -                t.setTag(new Reveal(name, icon));
 -            } else if (look.labelsNever()) {
 -                name.setVisibility(View.GONE);
++        if (centeredArt) {
++            t.addView(icon, new FrameLayout.LayoutParams(artSize.width, artSize.height, Gravity.CENTER));
++            FrameLayout.LayoutParams titleBox = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
++            titleBox.bottomMargin = px(7);
++            t.addView(name, titleBox);
++        } else {
++            col.addView(icon, artSize);
++            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
++            nlp.topMargin = px(colorIcons() ? 12 : 22);
++            col.addView(name, nlp);
++            t.addView(col, new FrameLayout.LayoutParams(-1, -1));
++        }
 +        if (focusLabels) {
-+            t.setTag(new Reveal(name, icon, shrinkForName));
++            t.setTag(new Reveal(name, icon, shrinkForName, centeredArt));
 +        } else if (homeTile && look.labelsNever()) {
 +            name.setVisibility(View.GONE);
 +            if (!colorIcons()) {
@@ -714,7 +732,7 @@ index 8658b90..f47508b 100644
              name.setVisibility(View.GONE); // app drawer, folders and pickers
          }
  
-@@ -720,7 +825,7 @@ public class HomeScreen extends FrameLayout {
+@@ -720,7 +835,7 @@ public class HomeScreen extends FrameLayout {
                  folders.pickApp(p, folder);
                  return;
              }
@@ -723,7 +741,7 @@ index 8658b90..f47508b 100644
              launch(p, label);
          });
          t.setOnLongClickListener(v -> {
-@@ -739,22 +844,73 @@ public class HomeScreen extends FrameLayout {
+@@ -739,22 +854,73 @@ public class HomeScreen extends FrameLayout {
  
      static final float HIDDEN_LABEL_SCALE = 1.2f; // the icon grows a little when there is no name under it
  
@@ -778,14 +796,14 @@ index 8658b90..f47508b 100644
 +        final float shift, restingScale, selectedScale;
  
          Reveal(View name, View icon) {
-+            this(name, icon, false);
++            this(name, icon, false, false);
 +        }
 +
-+        Reveal(View name, View icon, boolean colorCard) {
++        Reveal(View name, View icon, boolean colorCard, boolean centeredArt) {
              this.name = name;
              this.icon = icon;
 -            this.shift = px(29); // half the room the name takes: the icon is moved down by this to sit in the middle
-+            this.shift = px(colorCard ? 23 : 29);
++            this.shift = centeredArt ? 0f : px(colorCard ? 23 : 29);
 +            this.restingScale = colorCard ? 1f : HIDDEN_LABEL_SCALE;
 +            this.selectedScale = colorCard ? 0.88f : 1f;
              set(false, false);
@@ -800,7 +818,7 @@ index 8658b90..f47508b 100644
                  name.setAlpha(a);
                  icon.setTranslationY(y);
                  icon.setScaleX(k);
-@@ -766,6 +922,39 @@ public class HomeScreen extends FrameLayout {
+@@ -766,6 +932,39 @@ public class HomeScreen extends FrameLayout {
          }
      }
  
@@ -840,7 +858,7 @@ index 8658b90..f47508b 100644
      ColorMatrixColorFilter grey() {
          ColorMatrix m = new ColorMatrix();
          m.setSaturation(0);
-@@ -810,32 +999,44 @@ public class HomeScreen extends FrameLayout {
+@@ -810,32 +1009,44 @@ public class HomeScreen extends FrameLayout {
  
      // A focusable tile: a soft glass pill fades in behind it and it lifts slightly when focused.
      FrameLayout focusTile(int radius, final float lift) {
@@ -894,7 +912,7 @@ index 8658b90..f47508b 100644
              fade.setDuration(has ? 140 : 70);
              fade.setStartDelay(has ? 60 : 0);
              fade.start();
-@@ -854,6 +1055,11 @@ public class HomeScreen extends FrameLayout {
+@@ -854,6 +1065,11 @@ public class HomeScreen extends FrameLayout {
      View addIconView(View content, int x, View.OnClickListener click) {
          FrameLayout b = focusTile(38, 1.1f);
          b.setId(View.generateViewId());
@@ -906,7 +924,7 @@ index 8658b90..f47508b 100644
          b.addView(content, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
          b.setOnClickListener(click);
          base.addView(b, at(x, 56, 76, 76));
-@@ -863,7 +1069,7 @@ public class HomeScreen extends FrameLayout {
+@@ -863,7 +1079,7 @@ public class HomeScreen extends FrameLayout {
      // Left of the first button and right of the last one (the night mode button comes and goes) stay in the row.
      void fixTopFocus() {
          View first = null, last = null;
@@ -915,7 +933,7 @@ index 8658b90..f47508b 100644
              v.setNextFocusLeftId(View.NO_ID);
              v.setNextFocusRightId(View.NO_ID);
              if (v.getVisibility() == View.VISIBLE) {
-@@ -1014,13 +1220,10 @@ public class HomeScreen extends FrameLayout {
+@@ -1014,13 +1230,10 @@ public class HomeScreen extends FrameLayout {
          final List<Runnable> actions = new ArrayList<>();
          items.add(L.t("FireFrame settings"));
          actions.add(() -> settings.openSettings(anchor));
@@ -932,7 +950,7 @@ index 8658b90..f47508b 100644
          if (amazon) {
              items.add(L.t("Amazon home screen"));
              actions.add(() -> {
-@@ -1051,6 +1254,13 @@ public class HomeScreen extends FrameLayout {
+@@ -1051,6 +1264,13 @@ public class HomeScreen extends FrameLayout {
          }
      }
  
@@ -946,7 +964,7 @@ index 8658b90..f47508b 100644
      boolean isInstalled(String p) {
          try { pm.getPackageInfo(p, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
      }
-@@ -1090,7 +1300,75 @@ public class HomeScreen extends FrameLayout {
+@@ -1090,7 +1310,75 @@ public class HomeScreen extends FrameLayout {
      }
  
      void openDrawer(View anchor) {
@@ -990,7 +1008,7 @@ index 8658b90..f47508b 100644
 +        scroll.setVerticalScrollBarEnabled(false);
 +        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
 +        scroll.setClipToPadding(false);
-+        scroll.setPadding(0, px(478), 0, px(44));
++        scroll.setPadding(0, px(dockBandEnabled() ? 438 : 478), 0, px(44));
 +        scroll.setVerticalFadingEdgeEnabled(true);
 +        scroll.setFadingEdgeLength(px(24));
 +        GridLayout grid = new GridLayout(ctx);
@@ -1023,7 +1041,7 @@ index 8658b90..f47508b 100644
      }
  
      View gridTile(GridLayout grid, String p, String label, int where, String folder) {
-@@ -1110,8 +1388,9 @@ public class HomeScreen extends FrameLayout {
+@@ -1110,8 +1398,9 @@ public class HomeScreen extends FrameLayout {
          h.setAlpha(0.6f);
          h.setText(text);
          h.setPadding(px(10), px(14), 0, px(4));
@@ -1035,7 +1053,7 @@ index 8658b90..f47508b 100644
          grid.addView(h, lp);
      }
  
-@@ -1136,7 +1415,7 @@ public class HomeScreen extends FrameLayout {
+@@ -1136,7 +1425,7 @@ public class HomeScreen extends FrameLayout {
          sv.setPadding(px(110), px(20), px(110), px(80));
          GridLayout grid = new GridLayout(ctx);
          grid.setClipChildren(false);
@@ -1044,7 +1062,7 @@ index 8658b90..f47508b 100644
          View first = null;
          List<String> recent = new ArrayList<>();
          if (where == DRAWER && "on".equals(prefs.getString("recent", "on"))) {
-@@ -1162,7 +1441,7 @@ public class HomeScreen extends FrameLayout {
+@@ -1162,7 +1451,7 @@ public class HomeScreen extends FrameLayout {
              grid.addView(add, lp);
              if (first == null) first = add;
          }
@@ -1053,7 +1071,7 @@ index 8658b90..f47508b 100644
          FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -1);
          slp.topMargin = px(190);
          layer.addView(sv, slp);
-@@ -1185,6 +1464,11 @@ public class HomeScreen extends FrameLayout {
+@@ -1185,6 +1474,11 @@ public class HomeScreen extends FrameLayout {
      void closeLayer() {
          stopWiggle();
          ViewGroup layer = layers.remove(layers.size() - 1);

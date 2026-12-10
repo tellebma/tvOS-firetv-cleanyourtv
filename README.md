@@ -4,7 +4,13 @@ Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. Sur
 
 Le titre du favori sélectionné et les indicateurs du dock s’affichent au-dessus du paysage. L’horloge est placée à côté des commandes de l’accueil. **Titre de l’app sur l’accueil**, dans les réglages du dock, permet de revenir à la présentation précédente. La comparaison avec le projet de référence est consignée dans [la revue des fonctionnalités](REFERENCE.md).
 
-La personnalisation utilise les photos [Nature Calm de CleanYourTV](https://github.com/Gathin23/cleanyourtv/tree/e63c720/themes/nature-calm). Les photos restent soumises à leurs licences Creative Commons. Les crédits et les originaux sont référencés dans le [fichier du thème](https://github.com/Gathin23/cleanyourtv/blob/e63c720/themes/nature-calm/CREDITS.md). Les fichiers utilisés sont `001`, `002`, `004`, `005`, `006`, `010` et `012`. Le diaporama avance toutes les cinq minutes et le bouton photo permet d’avancer manuellement.
+Le diaporama reprend sept paysages du thème Nature Calm, préparés en **3840 × 2160** à partir des originaux Wikimedia Commons. Le recadrage 16:9 réduit la taille des originaux et la saturation est renforcée de 16 %. Les mêmes fichiers alimentent l’accueil et Aerial Views. Le diaporama avance toutes les cinq minutes et le bouton photo permet d’avancer manuellement. Sur le Stick testé, Fire OS compose l’interface en 1920 × 1080 et la sortie HDMI est en 3840 × 2160. [Crédits et licences Nature Calm](https://github.com/Gathin23/cleanyourtv/blob/e63c720/themes/nature-calm/CREDITS.md)
+
+Sous Windows, le script prépare `001`, `002`, `004`, `005`, `006`, `010` et `012` depuis les crédits du thème. Les originaux et les JPEG préparés sont conservés dans `.local/paysages-4k`. Les JPEG adaptés conservent la licence de l’original, CC BY ou CC BY-SA 4.0 suivant la photo.
+
+```powershell
+./Prepare-Paysages.ps1 -CreditsPath .local/sources/cleanyourtv/themes/nature-calm/CREDITS.md
+```
 
 ## Construire sous Windows
 
@@ -34,7 +40,7 @@ adb -s $Serial shell am start -n com.fireframe.paysages/com.fireframe.home.MainA
   --es set 'bg_source=photos,dock_style=band,home_shortcuts=scroll,dock_size=normal,dock_fit=off,icons=color,labels=focus,down_apps=on,hud=on,recent=off,clock=24' --es slide 5
 ```
 
-Pour importer des paysages, copier les JPEG dans un dossier de transfert propre sous `/data/local/tmp`, lisible par l’application, puis ouvrir le launcher avec `--es fromdir <dossier> --es slide 5`. FireFrame copie les images dans son espace et peut gérer le diaporama hors ligne. Supprimer le dossier temporaire après contrôle visuel. Le tutoriel de premier lancement peut être passé avec **Skip**.
+Pour importer des paysages, copier les JPEG dans un dossier de transfert propre sous `/data/local/tmp`, lisible par l’application, puis ouvrir le launcher avec `--es fromdir <dossier> --es slide 5`. FireFrame copie les images dans son espace et peut gérer le diaporama hors ligne. Conserver la copie des anciens JPEG si l’on veut les réimporter. Supprimer le dossier temporaire après contrôle visuel. Le tutoriel de premier lancement peut être passé avec **Skip**.
 
 Pour intégrer la touche Accueil, utiliser le service d’accessibilité **FireFrame Paysages · Accueil**. L’intégration conserve le launcher natif Amazon, qui reste le gestionnaire HOME dans Fire OS. Ajouter `com.fireframe.paysages/com.fireframe.home.HomeService` à `enabled_accessibility_services` avec le mécanisme documenté par [FireFrame](https://github.com/dyascj/FireFrame#how-the-home-button-works). Conserver les autres services éventuellement présents et activer `accessibility_enabled`. N’activer qu’une seule variante de FireFrame à la fois. La roue dentée donne aussi accès aux réglages natifs et à l’accueil Amazon.
 
