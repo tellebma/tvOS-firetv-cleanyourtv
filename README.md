@@ -1,6 +1,6 @@
 # FireFrame Paysages
 
-Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. L’accueil présente des tuiles horizontales de même format sur un paysage. Les favoris sont Plex, SmartTube (YouTube), Twitch et Radon Tunes (Apple Music). Dans la grille accessible avec Bas, les premières places vont à CANAL+, Apple TV, Netflix et Prime Video quand ces applications sont installées.
+Adaptation de [FireFrame](https://github.com/dyascj/FireFrame) pour Fire TV. Deux rangées affichent des tuiles horizontales de même format sur un paysage. Plex, SmartTube (YouTube), Twitch et Radon Tunes (Apple Music) sont les favoris. CANAL+, Apple TV, Netflix et Prime Video apparaissent en dessous quand ces applications sont installées. La flèche Bas passe à la deuxième rangée, puis ouvre la grille complète au second appui. Le bouton grille en haut ouvre directement toutes les applications.
 
 La personnalisation utilise les photos [Nature Calm de CleanYourTV](https://github.com/Gathin23/cleanyourtv/tree/e63c720/themes/nature-calm). Les photos restent soumises à leurs licences Creative Commons. Les crédits et les originaux sont référencés dans le [fichier du thème](https://github.com/Gathin23/cleanyourtv/blob/e63c720/themes/nature-calm/CREDITS.md). Les fichiers utilisés sont `001`, `002`, `004`, `005`, `006`, `010` et `012`. Le diaporama avance toutes les cinq minutes et le bouton photo permet d’avancer manuellement.
 
