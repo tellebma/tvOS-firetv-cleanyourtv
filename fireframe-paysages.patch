@@ -1,12 +1,12 @@
 diff --git a/app/AndroidManifest.xml b/app/AndroidManifest.xml
-index c6d168c..fc26a41 100644
+index c6d168c..7d4f57c 100644
 --- a/app/AndroidManifest.xml
 +++ b/app/AndroidManifest.xml
 @@ -1,6 +1,6 @@
  <?xml version="1.0" encoding="utf-8"?>
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="com.fireframe.home" android:versionCode="9" android:versionName="1.3.0">
-+    package="com.fireframe.paysages" android:versionCode="27" android:versionName="1.3.0-paysages.18">
++    package="com.fireframe.paysages" android:versionCode="28" android:versionName="1.3.0-paysages.19">
      <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34" />
      <!-- Android 11+ only shows a launcher the apps it asks for. -->
      <queries>
@@ -284,7 +284,7 @@ index 6a84899..876ada2 100644
      }
  
 diff --git a/app/src/com/fireframe/home/HomeScreen.java b/app/src/com/fireframe/home/HomeScreen.java
-index 8658b90..a2c3068 100644
+index 8658b90..f325d35 100644
 --- a/app/src/com/fireframe/home/HomeScreen.java
 +++ b/app/src/com/fireframe/home/HomeScreen.java
 @@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
@@ -303,7 +303,7 @@ index 8658b90..a2c3068 100644
  import android.graphics.drawable.GradientDrawable;
  import android.net.Uri;
  import android.provider.Settings;
-@@ -61,17 +63,25 @@ import java.util.Set;
+@@ -61,17 +63,27 @@ import java.util.Set;
  // as an overlay the instant Amazon's home screen opens, because Fire OS holds app launches back for
  // 5 seconds after the Home button.
  public class HomeScreen extends FrameLayout {
@@ -329,6 +329,8 @@ index 8658b90..a2c3068 100644
 +        {"com.canal.android.canal"}, {"com.cbs.ca", "com.cbs.ott"},
 +        {"com.amazon.firebat", "com.amazon.amazonvideo.livingroom"}, {"com.netflix.ninja"},
 +        {BROWSER}, {"org.jellyfin.androidtv"},
++        {HomeService.APPSTORE}, {"tv.arte.plus7"}, {"com.wbd.stream", "com.hbo.hbonow"},
++        {"com.crunchyroll.crunchyroid", "com.ellation.crunchyroll"}, {"com.spotify.tv.android"},
 +    };
 +
 +    private static final String[] AMAZON_PROMOTIONS = {
@@ -339,7 +341,7 @@ index 8658b90..a2c3068 100644
      };
  
      // White logos in assets/logos. Apps without one show their own icon in grey.
-@@ -85,7 +95,7 @@ public class HomeScreen extends FrameLayout {
+@@ -85,7 +97,7 @@ public class HomeScreen extends FrameLayout {
              {"com.crunchyroll.crunchyroid", "crunchyroll"},
              {"com.wbd.stream", "max"}, {"com.hbo.hbonow", "hbo"},
              {"com.apple.atve.amazon.appletv", "appletv"}, {"com.apple.atve.androidtv.appletv", "appletv"},
@@ -348,7 +350,7 @@ index 8658b90..a2c3068 100644
              {"com.spotify.tv.android", "spotify"},
              {"tv.twitch.android.viewer", "twitch"}, {"tv.twitch.android.app", "twitch"},
              {"com.tubitv", "tubi"}, {"com.tubitv.ott", "tubi"},
-@@ -103,7 +113,8 @@ public class HomeScreen extends FrameLayout {
+@@ -103,7 +115,8 @@ public class HomeScreen extends FrameLayout {
          "com.amazon.ftv.profilepicker", "com.amazon.ftv.screensaver", "com.amazon.ssm",
          "com.amazon.vizzini.ftvcds", "com.android.providers.downloads.ui"));
  
@@ -358,7 +360,7 @@ index 8658b90..a2c3068 100644
      static final String HIDDEN_TOKEN = "hidden"; // the grid of hidden apps; OK on one shows it again
  
      final DecelerateInterpolator ease = new DecelerateInterpolator(2f);
-@@ -117,16 +128,22 @@ public class HomeScreen extends FrameLayout {
+@@ -117,16 +130,22 @@ public class HomeScreen extends FrameLayout {
      Typeface medium, semibold;
      FrameLayout root, base;
      ImageView wallView, wallFade; // wallFade fades the next photo in over wallView
@@ -382,7 +384,7 @@ index 8658b90..a2c3068 100644
      final Folders folders = new Folders(this);
      final Welcome welcome = new Welcome(this);
      final List<ObjectAnimator> wiggles = new ArrayList<>(); // tiles wiggling while their menu is open
-@@ -139,7 +156,7 @@ public class HomeScreen extends FrameLayout {
+@@ -139,7 +158,7 @@ public class HomeScreen extends FrameLayout {
          @Override public void run() {
              String clockPref = prefs.getString("clock", "auto");
              boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && android.text.format.DateFormat.is24HourFormat(ctx));
@@ -391,7 +393,7 @@ index 8658b90..a2c3068 100644
              wall.maybeSlide();
              look.applyNight();
              wall.fetchDaily();
-@@ -176,6 +193,8 @@ public class HomeScreen extends FrameLayout {
+@@ -176,6 +195,8 @@ public class HomeScreen extends FrameLayout {
          super(c);
          ctx = c;
          prefs = ctx.getSharedPreferences("fireframe", Context.MODE_PRIVATE);
@@ -400,7 +402,7 @@ index 8658b90..a2c3068 100644
          L.lang = prefs.getString("lang", "auto");
          pm = ctx.getPackageManager();
          DisplayMetrics dm = new DisplayMetrics();
-@@ -220,16 +239,31 @@ public class HomeScreen extends FrameLayout {
+@@ -220,16 +241,31 @@ public class HomeScreen extends FrameLayout {
          dateLine.setVisibility(View.GONE);
          base.addView(dateLine, at(142, 140, -2, -2));
  
@@ -436,7 +438,7 @@ index 8658b90..a2c3068 100644
          settingsBtn = addIcon("settings", 1920 - 140 - 76, new View.OnClickListener() {
              @Override public void onClick(View v) { openSettingsMenu(v); }
          });
-@@ -252,7 +286,11 @@ public class HomeScreen extends FrameLayout {
+@@ -252,7 +288,11 @@ public class HomeScreen extends FrameLayout {
          moveHint.setVisibility(View.GONE);
          base.addView(moveHint, at(0, 934, 1920, -2));
  
@@ -449,7 +451,7 @@ index 8658b90..a2c3068 100644
          glass = new GlassView(this, 46, look.glassTint());
          dockScroller = new HorizontalScrollView(ctx) {
              @Override
-@@ -277,6 +315,10 @@ public class HomeScreen extends FrameLayout {
+@@ -277,6 +317,10 @@ public class HomeScreen extends FrameLayout {
          base.addView(glass, at(100, 910 - (tileH() + 30), 1720, tileH() + 30));
          arrowLeft = dockArrow("‹");
          arrowRight = dockArrow("›");
@@ -460,7 +462,7 @@ index 8658b90..a2c3068 100644
  
          wall.showWallpaper(wall.wallpaperKey());
          buildDock();
-@@ -356,7 +398,7 @@ public class HomeScreen extends FrameLayout {
+@@ -356,7 +400,7 @@ public class HomeScreen extends FrameLayout {
      // menus and go back to the dock.
      static long homeResetAt; // when the overlay last took a Home press
      boolean snap; // while set, a focus change shows at once instead of fading
@@ -469,7 +471,7 @@ index 8658b90..a2c3068 100644
  
      // The overlay must not pass its focus on to the first button when it hides or shows: that button would be lit
      // for a moment and the focus would seem to jump from there to the dock. So focus is blocked until onShown
-@@ -384,7 +426,6 @@ public class HomeScreen extends FrameLayout {
+@@ -384,7 +428,6 @@ public class HomeScreen extends FrameLayout {
          look.applyNight();
          look.applyClockSize();
          tick.run();
@@ -477,7 +479,7 @@ index 8658b90..a2c3068 100644
          if (reset) while (!layers.isEmpty()) closeLayer();
          if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
          if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
-@@ -411,20 +452,48 @@ public class HomeScreen extends FrameLayout {
+@@ -411,20 +454,48 @@ public class HomeScreen extends FrameLayout {
              }
          }
          if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
@@ -531,7 +533,7 @@ index 8658b90..a2c3068 100644
      // The keys a move does not take come here, to the usual handling.
      boolean superDispatchKeyEvent(KeyEvent e) { return super.dispatchKeyEvent(e); }
  
-@@ -465,13 +534,26 @@ public class HomeScreen extends FrameLayout {
+@@ -465,13 +536,26 @@ public class HomeScreen extends FrameLayout {
              return out;
          }
          for (String p : DEFAULT_DOCK) if (apps.containsKey(p) && !out.contains(p)) out.add(p);
@@ -562,7 +564,7 @@ index 8658b90..a2c3068 100644
      boolean isSystem(String p) {
          try {
              return (pm.getApplicationInfo(p, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-@@ -480,19 +562,23 @@ public class HomeScreen extends FrameLayout {
+@@ -480,19 +564,23 @@ public class HomeScreen extends FrameLayout {
          }
      }
  
@@ -592,7 +594,7 @@ index 8658b90..a2c3068 100644
  
      LinearLayout.LayoutParams dockTileParams() {
          LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(tileW()), px(tileH()));
-@@ -529,6 +615,8 @@ public class HomeScreen extends FrameLayout {
+@@ -529,6 +617,8 @@ public class HomeScreen extends FrameLayout {
          int max = dockRow.getWidth() - (dockScroller.getWidth() - dockScroller.getPaddingLeft() - dockScroller.getPaddingRight());
          arrowLeft.setVisibility(on && x > 0 ? View.VISIBLE : View.GONE);
          arrowRight.setVisibility(on && x < max ? View.VISIBLE : View.GONE);
@@ -601,7 +603,7 @@ index 8658b90..a2c3068 100644
      }
  
      void saveDock() {
-@@ -551,6 +639,7 @@ public class HomeScreen extends FrameLayout {
+@@ -551,6 +641,7 @@ public class HomeScreen extends FrameLayout {
          dock = dockApps(apps);
          builtTileW = tileW();
          builtLook = dockLook();
@@ -609,7 +611,7 @@ index 8658b90..a2c3068 100644
          layoutDock(dockBuilt);
          dockBuilt = true;
          dockRow.removeAllViews();
-@@ -567,6 +656,22 @@ public class HomeScreen extends FrameLayout {
+@@ -567,6 +658,22 @@ public class HomeScreen extends FrameLayout {
          if (layers.isEmpty()) dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
      }
  
@@ -632,7 +634,7 @@ index 8658b90..a2c3068 100644
      boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
  
      // Where a dock for this many tiles sits, in the 1920x1080 layout: the full width, or with "Dynamic dock" on,
-@@ -580,22 +685,27 @@ public class HomeScreen extends FrameLayout {
+@@ -580,22 +687,27 @@ public class HomeScreen extends FrameLayout {
      // The dock's place. A change of width glides smoothly, always around the centre.
      void layoutDock(boolean animate) {
          boolean tiles = dockTiles();
@@ -665,7 +667,7 @@ index 8658b90..a2c3068 100644
          boolean labelShown = !look.labelsOnFocus() && !look.labelsNever();
          int arrowY = box[1] + 15, arrowH = labelShown ? tileH() - 60 : tileH(); // level with the icon, not the name
          arrowLeft.setLayoutParams(at(10, arrowY, 50, arrowH));
-@@ -627,9 +737,13 @@ public class HomeScreen extends FrameLayout {
+@@ -627,9 +739,13 @@ public class HomeScreen extends FrameLayout {
  
      // Left of the first tile and right of the last one stay on the dock. Only Up leads to the buttons above.
      void fixDockEdges() {
@@ -681,7 +683,7 @@ index 8658b90..a2c3068 100644
              if (v.getId() == View.NO_ID) v.setId(View.generateViewId());
              v.setNextFocusLeftId(i == 0 ? v.getId() : View.NO_ID);
              v.setNextFocusRightId(i == n - 1 ? v.getId() : View.NO_ID);
-@@ -671,47 +785,67 @@ public class HomeScreen extends FrameLayout {
+@@ -671,47 +787,67 @@ public class HomeScreen extends FrameLayout {
      // ---- Tiles ----
  
      View tile(final String p, String label, int w, int h, final int where, final String folder) {
@@ -768,7 +770,7 @@ index 8658b90..a2c3068 100644
              name.setVisibility(View.GONE); // app drawer, folders and pickers
          }
  
-@@ -720,7 +854,7 @@ public class HomeScreen extends FrameLayout {
+@@ -720,7 +856,7 @@ public class HomeScreen extends FrameLayout {
                  folders.pickApp(p, folder);
                  return;
              }
@@ -777,7 +779,7 @@ index 8658b90..a2c3068 100644
              launch(p, label);
          });
          t.setOnLongClickListener(v -> {
-@@ -739,22 +873,132 @@ public class HomeScreen extends FrameLayout {
+@@ -739,22 +875,132 @@ public class HomeScreen extends FrameLayout {
  
      static final float HIDDEN_LABEL_SCALE = 1.2f; // the icon grows a little when there is no name under it
  
@@ -913,7 +915,7 @@ index 8658b90..a2c3068 100644
                  name.setAlpha(a);
                  icon.setTranslationY(y);
                  icon.setScaleX(k);
-@@ -766,6 +1010,42 @@ public class HomeScreen extends FrameLayout {
+@@ -766,6 +1012,42 @@ public class HomeScreen extends FrameLayout {
          }
      }
  
@@ -956,7 +958,7 @@ index 8658b90..a2c3068 100644
      ColorMatrixColorFilter grey() {
          ColorMatrix m = new ColorMatrix();
          m.setSaturation(0);
-@@ -810,32 +1090,44 @@ public class HomeScreen extends FrameLayout {
+@@ -810,32 +1092,44 @@ public class HomeScreen extends FrameLayout {
  
      // A focusable tile: a soft glass pill fades in behind it and it lifts slightly when focused.
      FrameLayout focusTile(int radius, final float lift) {
@@ -1010,7 +1012,7 @@ index 8658b90..a2c3068 100644
              fade.setDuration(has ? 140 : 70);
              fade.setStartDelay(has ? 60 : 0);
              fade.start();
-@@ -854,6 +1146,11 @@ public class HomeScreen extends FrameLayout {
+@@ -854,6 +1148,11 @@ public class HomeScreen extends FrameLayout {
      View addIconView(View content, int x, View.OnClickListener click) {
          FrameLayout b = focusTile(38, 1.1f);
          b.setId(View.generateViewId());
@@ -1022,7 +1024,7 @@ index 8658b90..a2c3068 100644
          b.addView(content, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
          b.setOnClickListener(click);
          base.addView(b, at(x, 56, 76, 76));
-@@ -863,7 +1160,7 @@ public class HomeScreen extends FrameLayout {
+@@ -863,7 +1162,7 @@ public class HomeScreen extends FrameLayout {
      // Left of the first button and right of the last one (the night mode button comes and goes) stay in the row.
      void fixTopFocus() {
          View first = null, last = null;
@@ -1031,7 +1033,7 @@ index 8658b90..a2c3068 100644
              v.setNextFocusLeftId(View.NO_ID);
              v.setNextFocusRightId(View.NO_ID);
              if (v.getVisibility() == View.VISIBLE) {
-@@ -1014,13 +1311,10 @@ public class HomeScreen extends FrameLayout {
+@@ -1014,13 +1313,10 @@ public class HomeScreen extends FrameLayout {
          final List<Runnable> actions = new ArrayList<>();
          items.add(L.t("FireFrame settings"));
          actions.add(() -> settings.openSettings(anchor));
@@ -1048,7 +1050,7 @@ index 8658b90..a2c3068 100644
          if (amazon) {
              items.add(L.t("Amazon home screen"));
              actions.add(() -> {
-@@ -1051,6 +1345,13 @@ public class HomeScreen extends FrameLayout {
+@@ -1051,6 +1347,13 @@ public class HomeScreen extends FrameLayout {
          }
      }
  
@@ -1062,7 +1064,7 @@ index 8658b90..a2c3068 100644
      boolean isInstalled(String p) {
          try { pm.getPackageInfo(p, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
      }
-@@ -1090,7 +1391,84 @@ public class HomeScreen extends FrameLayout {
+@@ -1090,7 +1393,84 @@ public class HomeScreen extends FrameLayout {
      }
  
      void openDrawer(View anchor) {
@@ -1148,7 +1150,7 @@ index 8658b90..a2c3068 100644
      }
  
      View gridTile(GridLayout grid, String p, String label, int where, String folder) {
-@@ -1110,8 +1488,9 @@ public class HomeScreen extends FrameLayout {
+@@ -1110,8 +1490,9 @@ public class HomeScreen extends FrameLayout {
          h.setAlpha(0.6f);
          h.setText(text);
          h.setPadding(px(10), px(14), 0, px(4));
@@ -1160,7 +1162,7 @@ index 8658b90..a2c3068 100644
          grid.addView(h, lp);
      }
  
-@@ -1136,7 +1515,7 @@ public class HomeScreen extends FrameLayout {
+@@ -1136,7 +1517,7 @@ public class HomeScreen extends FrameLayout {
          sv.setPadding(px(110), px(20), px(110), px(80));
          GridLayout grid = new GridLayout(ctx);
          grid.setClipChildren(false);
@@ -1169,7 +1171,7 @@ index 8658b90..a2c3068 100644
          View first = null;
          List<String> recent = new ArrayList<>();
          if (where == DRAWER && "on".equals(prefs.getString("recent", "on"))) {
-@@ -1162,7 +1541,7 @@ public class HomeScreen extends FrameLayout {
+@@ -1162,7 +1543,7 @@ public class HomeScreen extends FrameLayout {
              grid.addView(add, lp);
              if (first == null) first = add;
          }
@@ -1178,7 +1180,7 @@ index 8658b90..a2c3068 100644
          FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -1);
          slp.topMargin = px(190);
          layer.addView(sv, slp);
-@@ -1177,14 +1556,21 @@ public class HomeScreen extends FrameLayout {
+@@ -1177,14 +1558,21 @@ public class HomeScreen extends FrameLayout {
          layers.add(layer);
          root.addView(layer, new FrameLayout.LayoutParams(-1, -1));
          nightScrim.bringToFront();
